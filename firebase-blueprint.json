@@ -1,0 +1,648 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized restaurant administrator account allowed to manage orders, reservations, menu items, and settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Verified Google account email."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager", "staff"],
+          "description": "Operational role within Star Annapurna."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last role update."
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Takeaway order placed via the Star Annapurna storefront or logged by front-desk staff.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Formatted order reference such as SA-482910."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who created the order."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "description": "Customer contact phone number."
+        },
+        "pickupTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Requested pickup time window."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional spice or packing instructions."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (max 40) of ordered dishes with name, quantity, and unit price."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Pre-tax subtotal in INR."
+        },
+        "gst": {
+          "type": "number",
+          "description": "GST tax amount in INR."
+        },
+        "packaging": {
+          "type": "number",
+          "description": "Hot-seal packaging fee in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Grand total payable in INR."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Online Payment", "Cash on Delivery"],
+          "description": "Payment mode selected for the takeaway order."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Paid", "Refund Initiated", "Refunded", "Void"],
+          "description": "Current payment settlement status."
+        },
+        "refundStatus": {
+          "type": "string",
+          "enum": ["None", "Pending", "Refund Pending", "Refunded"],
+          "description": "Refund workflow status for cancelled online orders."
+        },
+        "transactionId": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional payment gateway transaction identifier."
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional payment gateway reference or paymentId."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Placed", "Confirmed", "Preparing", "Ready", "Completed", "Cancelled"],
+          "description": "Kitchen and pickup fulfillment status."
+        },
+        "cancellationReason": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Reason recorded when an order is cancelled."
+        },
+        "cancellationNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional extra cancellation note."
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when the order was cancelled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerId",
+        "customerName",
+        "phone",
+        "pickupTime",
+        "notes",
+        "items",
+        "subtotal",
+        "gst",
+        "packaging",
+        "total",
+        "paymentMethod",
+        "paymentStatus",
+        "refundStatus",
+        "status",
+        "cancellationReason",
+        "cancellationNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Dine-in table booking with optional pre-ordered dishes.",
+      "type": "object",
+      "properties": {
+        "reservationId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Formatted reservation reference such as TBL-391042."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who created the reservation."
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Primary guest name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "description": "Guest contact number."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "Reservation date in YYYY-MM-DD format."
+        },
+        "timeSlot": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "30-minute dining slot between 11:30 AM and 11:00 PM."
+        },
+        "guests": {
+          "type": "number",
+          "description": "Party size between 1 and 50 guests."
+        },
+        "seating": {
+          "type": "string",
+          "enum": ["Indoor AC", "Family Booth", "Private Dining", "Window Table"],
+          "description": "Preferred dining zone."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Occasion or dietary notes."
+        },
+        "preOrderItems": {
+          "type": "array",
+          "description": "Bounded list (max 40) of dishes pre-ordered for the table."
+        },
+        "preOrderTotal": {
+          "type": "number",
+          "description": "Total INR value of pre-ordered dishes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Seated", "Completed", "Cancelled"],
+          "description": "Booking fulfillment status."
+        },
+        "cancellationReason": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional reason when booking is cancelled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "reservationId",
+        "ownerId",
+        "guestName",
+        "phone",
+        "date",
+        "timeSlot",
+        "guests",
+        "seating",
+        "notes",
+        "preOrderItems",
+        "preOrderTotal",
+        "status",
+        "cancellationReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Dish definition and live availability override for the Star Annapurna menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique dish identifier such as by-05."
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Menu category slug referencing menuCategories."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Dish display title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240,
+          "description": "Short culinary description."
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit menu price in INR."
+        },
+        "dietary": {
+          "type": "string",
+          "enum": ["veg", "non-veg"],
+          "description": "Dietary classification."
+        },
+        "spice": {
+          "type": "string",
+          "enum": ["Mild", "Medium", "Spicy"],
+          "description": "Spice heat level."
+        },
+        "signature": {
+          "type": "boolean",
+          "description": "Whether featured as a house signature dish."
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether currently available for ordering."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who last saved this dish."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "name",
+        "description",
+        "price",
+        "dietary",
+        "spice",
+        "signature",
+        "inStock",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Operational configuration for hours, billing fees, order toggles, and dining zone capacities.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Settings document identifier."
+        },
+        "restaurantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Official restaurant brand name."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Short cuisine subtitle."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "description": "Public contact telephone number."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200,
+          "description": "Restaurant street address."
+        },
+        "mapsUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Google Maps URL."
+        },
+        "openingTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "description": "Daily opening time."
+        },
+        "closingTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "description": "Daily closing time."
+        },
+        "gstPercent": {
+          "type": "number",
+          "description": "GST tax percentage applied to orders."
+        },
+        "packagingFee": {
+          "type": "number",
+          "description": "Hot-seal takeaway packaging fee in INR."
+        },
+        "acceptingOrders": {
+          "type": "boolean",
+          "description": "Master switch for takeaway orders."
+        },
+        "acceptingReservations": {
+          "type": "boolean",
+          "description": "Master switch for dine-in bookings."
+        },
+        "indoorAcTables": {
+          "type": "number",
+          "description": "Table count in Indoor AC zone."
+        },
+        "familyBoothTables": {
+          "type": "number",
+          "description": "Table count in Family Booth zone."
+        },
+        "privateDiningTables": {
+          "type": "number",
+          "description": "Table count in Private Dining zone."
+        },
+        "windowTables": {
+          "type": "number",
+          "description": "Table count in Window Table zone."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "restaurantName",
+        "tagline",
+        "phone",
+        "address",
+        "mapsUrl",
+        "openingTime",
+        "closingTime",
+        "gstPercent",
+        "packagingFee",
+        "acceptingOrders",
+        "acceptingReservations",
+        "indoorAcTables",
+        "familyBoothTables",
+        "privateDiningTables",
+        "windowTables",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Menu category metadata and display ordering for the Star Annapurna menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique category slug."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Category display title."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short subtitle shown beneath the category name."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ascending display order."
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional category thumbnail URL."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last saved this category."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "name", "tagline", "sortOrder"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Real-time notification written by the customer storefront for cancellations and order events.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Associated order ID if applicable."
+        },
+        "reservationId": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Associated reservation ID if applicable."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of customer who triggered the notification."
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Notification event type such as order_cancelled."
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Customer display name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Customer phone number."
+        },
+        "cancellationReason": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Reason provided for cancellation."
+        },
+        "cancellationNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Additional cancellation note."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Payment mode on the affected order."
+        },
+        "refundStatus": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Refund workflow state on the affected order."
+        },
+        "total": {
+          "type": "number",
+          "description": "Order total in INR."
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether an admin has acknowledged the notification."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["type", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts with RBAC roles."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Takeaway orders managed by Star Annapurna staff."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Dine-in table reservations with optional pre-orders."
+    },
+    "/menuCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Menu category metadata and ordering."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu items, pricing, and live availability."
+    },
+    "/adminNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Customer cancellation and operational notifications for admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Restaurant operational configuration documents."
+    }
+  }
+}

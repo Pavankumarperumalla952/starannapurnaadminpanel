@@ -1,0 +1,6 @@
+{
+  "name": "Star Annapurna Admin",
+  "description": "Operations and menu management admin panel for Star Annapurna Multi-Cuisine Restaurant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
